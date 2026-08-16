@@ -173,7 +173,11 @@ def main():
             }, best_ckpt)
             print(f"  --> saved best model (val_acc={best_val_acc:.4f})")
 
-    print(f"\nTraining complete. Best val acc: {best_val_acc:.4f}")
+    if args.save_final:
+        print(f"\nTraining complete. Saved final epoch {args.epochs} "
+              f"(val not used for selection).")
+    else:
+        print(f"\nTraining complete. Best val acc: {best_val_acc:.4f}")
     print(f"Best checkpoint: {best_ckpt}")
 
 

@@ -139,8 +139,12 @@ def run(run_idx, output_dir, epochs, stack_size,
                         "val_metrics":  val_m}, best_ckpt)
             print(f"    --> saved (val_acc={best_val_acc:.4f})")
 
-    print(f"\nBest val acc: {best_val_acc:.4f}")
+    if save_final:
+        print(f"\nSaved final epoch {epochs} (val not used for selection).")
+    else:
+        print(f"\nBest val acc: {best_val_acc:.4f}")
     result = {"run_idx": run_idx, "params": params, "best_val_acc": best_val_acc,
+              "save_final": save_final, "epochs": epochs,
               "input_dim": input_dim}
     json_path = os.path.join(run_dir, "results.json")
     with open(json_path, "w") as f:
