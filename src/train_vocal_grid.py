@@ -59,7 +59,7 @@ def set_seed(seed):
 
 
 def run(run_idx, output_dir, epochs, stack_size,
-        train_split="train", val_split="val"):
+        train_split="train", val_split="val", save_final=False):
     params  = GRID[run_idx]
     run_dir = os.path.join(output_dir, f"run_{run_idx:02d}")
     os.makedirs(run_dir, exist_ok=True)
@@ -122,7 +122,16 @@ def run(run_idx, output_dir, epochs, stack_size,
         print(f"  Epoch {epoch:02d}/{epochs}  "
               f"train_acc={correct/n:.4f}  val_acc={val_m['acc']:.4f}")
 
-        if val_m["acc"] > best_val_acc:
+        # save_final keeps the last epoch instead of argmax(val_acc); needed
+        # when the training data includes the validation files.
+        if save_final:
+            if epoch == epochs:
+                torch.save({"model_state":  model.state_dict(),
+                            "params":       params,
+                            "input_dim":    input_dim,
+                            "val_metrics":  val_m}, best_ckpt)
+                print(f"    --> saved FINAL epoch {epoch} (no val selection)")
+        elif val_m["acc"] > best_val_acc:
             best_val_acc = val_m["acc"]
             torch.save({"model_state":  model.state_dict(),
                         "params":       params,
@@ -149,13 +158,15 @@ def main():
     parser.add_argument("--stack_size", type=int, default=EVAL_WINDOW_SIZE)
     parser.add_argument("--train_split", default="train")
     parser.add_argument("--val_split",   default="val")
+    parser.add_argument("--save_final", action="store_true",
+                        help="Keep the final epoch instead of argmax(val_acc)")
     args = parser.parse_args()
     if args.run_idx >= len(GRID):
         print(f"ERROR: run_idx {args.run_idx} >= grid size {len(GRID)}")
         sys.exit(1)
     print(f"Grid size: {len(GRID)} vocal configs")
     run(args.run_idx, args.output_dir, args.epochs, args.stack_size,
-        args.train_split, args.val_split)
+        args.train_split, args.val_split, args.save_final)
 
 
 if __name__ == "__main__":

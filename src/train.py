@@ -104,6 +104,8 @@ def main():
     parser.add_argument("--device",      default="auto")
     parser.add_argument("--train_split", default="train")
     parser.add_argument("--val_split",   default="val")
+    parser.add_argument("--save_final", action="store_true",
+                        help="Keep the final epoch instead of argmax(val_acc)")
     args = parser.parse_args()
 
     set_seed(SEED)
@@ -144,7 +146,22 @@ def main():
             f"val_top2={val_m['top2_acc']:.4f} val_f1={val_m['f1']:.4f}"
         )
 
-        if val_m["acc"] > best_val_acc:
+        # --save_final: keep the last epoch instead of argmax(val_acc). Required
+        # when training on data that includes the validation files, where val is
+        # no longer a holdout — and argmax over epochs is itself a selection
+        # bias, picking the luckiest spike in a noisy per-epoch curve.
+        if args.save_final:
+            if epoch == args.epochs:
+                torch.save({
+                    "epoch":          epoch,
+                    "model_state":    model.state_dict(),
+                    "optimizer_state": optimizer.state_dict(),
+                    "val_metrics":    val_m,
+                    "stack_size":     args.stack_size,
+                    "input_dim":      input_dim,
+                }, best_ckpt)
+                print(f"  --> saved FINAL epoch {epoch} (no val selection)")
+        elif val_m["acc"] > best_val_acc:
             best_val_acc = val_m["acc"]
             torch.save({
                 "epoch":          epoch,
