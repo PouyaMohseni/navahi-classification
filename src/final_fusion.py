@@ -35,7 +35,8 @@ from sklearn.pipeline import make_pipeline
 from sklearn.decomposition import PCA
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from config import (CLASS_NAMES, NUM_CLASSES, FEATURES_DIR, feature_split)
+from config import (CLASS_NAMES, NUM_CLASSES, FEATURES_DIR, feature_split,
+                    EVAL_WINDOW_SIZE)
 from dataset import _load_split_metadata
 
 LID_DIR = os.environ.get("NAVAHI_FEATURES_LID_DIR",
@@ -47,17 +48,25 @@ def softmax(x, axis=-1):
     return e / e.sum(axis=axis, keepdims=True)
 
 
-def split_stems(split):
+def split_stems(split, stack_size=EVAL_WINDOW_SIZE):
     """
-    Stems in the order the datasets assign file_idx: metadata order, skipping
-    entries whose cached features are missing. Reproduces the indexing used
-    when the logits were dumped.
+    Stems in the order the datasets assign file_idx.
+
+    Must match NavahiDataset exactly, which skips an entry when its features
+    are missing AND when the song is too short to yield a single window
+    (n_segs < stack_size). Ignoring the second condition over-counts — 155
+    stems against the 153 files actually present in the dumped logits — and
+    silently misaligns every downstream index.
     """
     feat_dir = os.path.join(FEATURES_DIR, feature_split(split))
     out = []
     for stem, label, _ in _load_split_metadata(split):
-        if os.path.exists(os.path.join(feat_dir, stem + ".npy")):
-            out.append((stem, label))
+        path = os.path.join(feat_dir, stem + ".npy")
+        if not os.path.exists(path):
+            continue
+        if np.load(path, mmap_mode="r").shape[0] < stack_size:
+            continue
+        out.append((stem, label))
     return out
 
 
