@@ -10,6 +10,8 @@ FEATURES_DIR      = os.environ.get("NAVAHI_FEATURES_DIR",
                                     os.path.join(PROJECT_ROOT, "features"))
 FEATURES_DUAL_DIR = os.environ.get("NAVAHI_FEATURES_DUAL_DIR",
                                     os.path.join(PROJECT_ROOT, "features_dual"))
+FEATURES_TRIPLE_DIR = os.environ.get("NAVAHI_FEATURES_TRIPLE_DIR",
+                                      os.path.join(PROJECT_ROOT, "features_triple"))
 CHECKPOINTS_DIR   = os.environ.get("NAVAHI_CHECKPOINTS_DIR",
                                     os.path.join(PROJECT_ROOT, "checkpoints"))
 CHECKPOINTS_DUAL_DIR = os.environ.get("NAVAHI_CHECKPOINTS_DUAL_DIR",
