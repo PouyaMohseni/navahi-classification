@@ -44,25 +44,29 @@ source ~/navahi-venv/bin/activate
 
 cd $SCRATCH/navahi-classification
 
-MERT_OUT=$SCRATCH/navahi-checkpoints-grouped
-VOCAL_OUT=$SCRATCH/navahi-vocal-gs-grouped
+# Override with --export=EPOCHS=30,MERT_OUT=...,VOCAL_OUT=... on resubmit.
+MERT_OUT=${MERT_OUT:-$SCRATCH/navahi-checkpoints-grouped}
+VOCAL_OUT=${VOCAL_OUT:-$SCRATCH/navahi-vocal-gs-grouped}
+EPOCH_ARG=${EPOCHS:+--epochs $EPOCHS}
 
 if [ "$SLURM_ARRAY_TASK_ID" -eq 0 ]; then
     mkdir -p "$MERT_OUT"
-    echo "Retraining MERT single-stream on train_g/val_g"
+    echo "Retraining MERT single-stream on train_g/val_g ${EPOCH_ARG}"
     python src/train.py \
         --train_split train_g \
         --val_split   val_g \
-        --output      "$MERT_OUT"
+        --output      "$MERT_OUT" \
+        $EPOCH_ARG
 else
     RUN=$((SLURM_ARRAY_TASK_ID - 1))
     mkdir -p "$VOCAL_OUT"
-    echo "Retraining vocal run $RUN on train_g/val_g"
+    echo "Retraining vocal run $RUN on train_g/val_g ${EPOCH_ARG}"
     python src/train_vocal_grid.py \
         --run_idx     "$RUN" \
         --output_dir  "$VOCAL_OUT" \
         --train_split train_g \
-        --val_split   val_g
+        --val_split   val_g \
+        $EPOCH_ARG
 fi
 
 echo "Task $SLURM_ARRAY_TASK_ID complete."
