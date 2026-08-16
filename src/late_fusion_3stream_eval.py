@@ -36,6 +36,21 @@ from dataset_vocal import NavahiVocalDataset
 from model import NavahiClassifier
 
 
+# Weighted-average fusion configs, keyed by strategy tag: (melodic, drums, vocal).
+# Single source of truth — both fuse3() and _fuse3_one() read these, so the grid
+# search and the --detail report can never disagree about what a tag means.
+WEIGHT_CONFIGS = {
+    "07_equal_3":      (1/3,  1/3,  1/3),
+    "08_w50m_25d_25v": (0.50, 0.25, 0.25),
+    "09_w25m_25d_50v": (0.25, 0.25, 0.50),
+    "10_w40m_20d_40v": (0.40, 0.20, 0.40),
+    "11_w50m_10d_40v": (0.50, 0.10, 0.40),
+    "12_w60m_10d_30v": (0.60, 0.10, 0.30),
+    "13_w30m_10d_60v": (0.30, 0.10, 0.60),
+    "14_w45m_10d_45v": (0.45, 0.10, 0.45),
+}
+
+
 def _infer(model, ds, device):
     loader = DataLoader(ds, batch_size=BATCH_SIZE, shuffle=False)
     ll, la, lf = [], [], []
@@ -84,18 +99,7 @@ def fuse3(ml, dl, vl, labels, fidx):
     out["06_dr_vo"]   = _mv((0.5*dn + 0.5*vn).argmax(1), labels, fidx)
 
     # ── 3-way logit weighted average ─────────────────────────────────────────
-    # weights: (melodic, drums, vocal)
-    weight_configs = [
-        ((1/3, 1/3, 1/3), "07_equal_3"),
-        ((0.5, 0.25, 0.25), "08_w50m_25d_25v"),
-        ((0.25, 0.25, 0.5), "09_w25m_25d_50v"),
-        ((0.4, 0.2, 0.4),   "10_w40m_20d_40v"),
-        ((0.5, 0.1, 0.4),   "11_w50m_10d_40v"),
-        ((0.6, 0.1, 0.3),   "12_w60m_10d_30v"),
-        ((0.3, 0.1, 0.6),   "13_w30m_10d_60v"),
-        ((0.45, 0.1, 0.45), "14_w45m_10d_45v"),
-    ]
-    for (wm, wd, wv), tag in weight_configs:
+    for tag, (wm, wd, wv) in WEIGHT_CONFIGS.items():
         out[tag] = _mv((wm*mn + wd*dn + wv*vn).argmax(1), labels, fidx)
 
     # ── Probability-based ─────────────────────────────────────────────────────
@@ -147,14 +151,8 @@ def _fuse3_one(strategy, ml, dl, vl, labels, fidx):
         w_p, w_f, w_l = (0.5*mn + 0.5*vn).argmax(1), fidx, labels
     elif strategy == "06_dr_vo":
         w_p, w_f, w_l = (0.5*dn + 0.5*vn).argmax(1), fidx, labels
-    elif strategy.startswith("07_equal_3"):
-        w_p, w_f, w_l = (mn + dn + vn).argmax(1), fidx, labels
-    elif strategy.startswith("0") or strategy.startswith("1"):
-        # Parse weight tags like "08_w50m_25d_25v"
-        parts = strategy.split("_")
-        wm = int(parts[1][1:-1]) / 100
-        wd = int(parts[2][1:-1]) / 100
-        wv = int(parts[3][1:-1]) / 100
+    elif strategy in WEIGHT_CONFIGS:
+        wm, wd, wv = WEIGHT_CONFIGS[strategy]
         w_p, w_f, w_l = (wm*mn + wd*dn + wv*vn).argmax(1), fidx, labels
     elif strategy == "15_softmax_avg_3":
         w_p, w_f, w_l = (mp + dp + vp).argmax(1), fidx, labels
