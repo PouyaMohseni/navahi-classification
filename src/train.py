@@ -106,6 +106,10 @@ def main():
     parser.add_argument("--val_split",   default="val")
     parser.add_argument("--save_final", action="store_true",
                         help="Keep the final epoch instead of argmax(val_acc)")
+    parser.add_argument("--layers", type=int, nargs="+", default=None,
+                        help="Hidden-state indices to use. Default MERT_LAYERS; "
+                             "set explicitly for encoders with a different depth "
+                             "(MERT-330M has 25 states, not 13).")
     args = parser.parse_args()
 
     set_seed(SEED)
@@ -118,15 +122,20 @@ def main():
     ) if args.device == "auto" else torch.device(args.device)
     print(f"Device: {device}")
 
-    train_ds = NavahiDataset(args.train_split, stack_size=args.stack_size, overlap=False)
-    val_ds   = NavahiDataset(args.val_split,   stack_size=args.stack_size, overlap=True)
+    train_ds = NavahiDataset(args.train_split, stack_size=args.stack_size,
+                             overlap=False, time_indices=args.layers)
+    val_ds   = NavahiDataset(args.val_split,   stack_size=args.stack_size,
+                             overlap=True,  time_indices=args.layers)
     print(f"Train: {len(train_ds)} windows,  Val: {len(val_ds)} windows  "
           f"(stack_size={args.stack_size})")
 
     train_loader = DataLoader(train_ds, batch_size=args.batch_size, shuffle=True)
     val_loader   = DataLoader(val_ds,   batch_size=args.batch_size, shuffle=False)
 
-    input_dim = len(train_ds.time_indices) * 768 * args.stack_size
+    # Derive from the data rather than assuming 768: MERT-v1-330M and
+    # wav2vec2-xlsr both emit 1024-d hidden states, so a hardcoded dim
+    # silently builds the wrong first layer.
+    input_dim = int(train_ds[0][0].shape[0])
     torch.manual_seed(SEED)
     model = NavahiClassifier(input_dim=input_dim, lambda_reg=args.lambda_reg,
                              cls_weight=args.cls_weight).to(device)
