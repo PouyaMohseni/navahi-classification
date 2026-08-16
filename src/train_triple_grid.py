@@ -63,7 +63,8 @@ def set_seed(seed):
     torch.cuda.manual_seed_all(seed)
 
 
-def run(run_idx, output_dir, epochs, stack_size):
+def run(run_idx, output_dir, epochs, stack_size,
+        train_split="train", val_split="val"):
     params   = GRID[run_idx]
     stream   = params["stream"]
     run_dir  = os.path.join(output_dir, f"{stream}_run_{run_idx % 9:02d}")
@@ -80,9 +81,9 @@ def run(run_idx, output_dir, epochs, stack_size):
     print(f"Device: {device}")
 
     ds_class = params["ds_class"]
-    train_ds = ds_class("train", stack_size=stack_size, overlap=False,
+    train_ds = ds_class(train_split, stack_size=stack_size, overlap=False,
                          mert_indices=params["layers"])
-    val_ds   = ds_class("val",   stack_size=stack_size, overlap=True,
+    val_ds   = ds_class(val_split,   stack_size=stack_size, overlap=True,
                          mert_indices=params["layers"])
 
     if len(train_ds) == 0:
@@ -156,12 +157,15 @@ def main():
     parser.add_argument("--output_dir", required=True)
     parser.add_argument("--epochs",     type=int, default=NUM_EPOCHS)
     parser.add_argument("--stack_size", type=int, default=EVAL_WINDOW_SIZE)
+    parser.add_argument("--train_split", default="train")
+    parser.add_argument("--val_split",   default="val")
     args = parser.parse_args()
     if args.run_idx >= len(GRID):
         print(f"ERROR: run_idx {args.run_idx} >= grid size {len(GRID)}")
         sys.exit(1)
     print(f"Grid size: {len(GRID)} configs  (0-8 drums, 9-17 melodic)")
-    run(args.run_idx, args.output_dir, args.epochs, args.stack_size)
+    run(args.run_idx, args.output_dir, args.epochs, args.stack_size,
+        args.train_split, args.val_split)
 
 
 if __name__ == "__main__":

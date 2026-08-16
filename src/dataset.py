@@ -30,7 +30,7 @@ from torch.utils.data import Dataset
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from config import (
-    FEATURES_DIR, SPLIT9_DIR,
+    FEATURES_DIR, SPLIT9_DIR, VALID_SPLITS, feature_split,
     MERT_LAYERS,
     LAT_MIN, LAT_MAX, LON_MIN, LON_MAX, CLASS_COORDS,
 )
@@ -92,13 +92,13 @@ class NavahiDataset(Dataset):
         overlap:      bool = False,
         time_indices: list = None,
     ):
-        assert split in ("train", "val", "test", "test_simplified")
+        assert split in VALID_SPLITS, f"unknown split {split}"
         self.stack_size   = stack_size
         self.time_indices = time_indices if time_indices is not None else MERT_LAYERS
         stride = 1 if overlap else stack_size
 
         self.samples = []  # (feat_path, start, label, coords, file_idx)
-        feat_dir  = os.path.join(FEATURES_DIR, split)
+        feat_dir  = os.path.join(FEATURES_DIR, feature_split(split))
         metadata  = _load_split_metadata(split)
         missing   = 0
         file_idx  = 0

@@ -6,6 +6,20 @@ PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NAVAHI_ROOT       = os.environ.get("NAVAHI_ROOT",
                                     os.path.join(PROJECT_ROOT, "Navahi_data", "Navahi"))
 SPLIT9_DIR        = os.path.join(NAVAHI_ROOT, "Split9")
+
+# Splits whose metadata lives in its own xlsx but whose cached features sit in
+# another split's feature directory.
+#   test_simplified — relabelled view of the test audio
+#   train_g/val_g   — album+artist-disjoint re-split of train (build_grouped_split.py),
+#                     added because the shipped val shares 100% of its albums
+#                     with train and so cannot rank models
+VALID_SPLITS      = ("train", "val", "test", "test_simplified", "train_g", "val_g")
+_FEATURE_SPLIT    = {"test_simplified": "test", "train_g": "train", "val_g": "train"}
+
+
+def feature_split(split: str) -> str:
+    """Directory under FEATURES_*_DIR holding this split's cached features."""
+    return _FEATURE_SPLIT.get(split, split)
 FEATURES_DIR      = os.environ.get("NAVAHI_FEATURES_DIR",
                                     os.path.join(PROJECT_ROOT, "features"))
 FEATURES_DUAL_DIR = os.environ.get("NAVAHI_FEATURES_DUAL_DIR",

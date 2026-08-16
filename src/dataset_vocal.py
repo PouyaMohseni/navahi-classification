@@ -14,7 +14,7 @@ from torch.utils.data import Dataset
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from config import (
-    FEATURES_DUAL_DIR, SPLIT9_DIR, VOCAL_LAYERS,
+    FEATURES_DUAL_DIR, SPLIT9_DIR, VOCAL_LAYERS, VALID_SPLITS, feature_split,
     LAT_MIN, LAT_MAX, LON_MIN, LON_MAX, CLASS_COORDS,
 )
 
@@ -54,11 +54,11 @@ def _load_split_metadata(split):
 
 class NavahiVocalDataset(Dataset):
     def __init__(self, split="train", stack_size=12, overlap=False, vocal_indices=None):
-        assert split in ("train", "val", "test", "test_simplified")
+        assert split in VALID_SPLITS, f"unknown split {split}"
         self.stack_size    = stack_size
         self.vocal_indices = vocal_indices if vocal_indices is not None else VOCAL_LAYERS
         stride     = 1 if overlap else stack_size
-        feat_split = "test" if split == "test_simplified" else split
+        feat_split = feature_split(split)
         feat_dir   = os.path.join(FEATURES_DUAL_DIR, feat_split)
 
         self.samples = []

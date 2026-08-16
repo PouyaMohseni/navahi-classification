@@ -102,6 +102,8 @@ def main():
     parser.add_argument("--cls_weight",  type=float, default=2.5)
     parser.add_argument("--output",      default=CHECKPOINTS_DIR)
     parser.add_argument("--device",      default="auto")
+    parser.add_argument("--train_split", default="train")
+    parser.add_argument("--val_split",   default="val")
     args = parser.parse_args()
 
     set_seed(SEED)
@@ -114,8 +116,8 @@ def main():
     ) if args.device == "auto" else torch.device(args.device)
     print(f"Device: {device}")
 
-    train_ds = NavahiDataset("train", stack_size=args.stack_size, overlap=False)
-    val_ds   = NavahiDataset("val",   stack_size=args.stack_size, overlap=True)
+    train_ds = NavahiDataset(args.train_split, stack_size=args.stack_size, overlap=False)
+    val_ds   = NavahiDataset(args.val_split,   stack_size=args.stack_size, overlap=True)
     print(f"Train: {len(train_ds)} windows,  Val: {len(val_ds)} windows  "
           f"(stack_size={args.stack_size})")
 

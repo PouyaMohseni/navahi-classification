@@ -58,7 +58,8 @@ def set_seed(seed):
     torch.cuda.manual_seed_all(seed)
 
 
-def run(run_idx, output_dir, epochs, stack_size):
+def run(run_idx, output_dir, epochs, stack_size,
+        train_split="train", val_split="val"):
     params  = GRID[run_idx]
     run_dir = os.path.join(output_dir, f"run_{run_idx:02d}")
     os.makedirs(run_dir, exist_ok=True)
@@ -73,9 +74,9 @@ def run(run_idx, output_dir, epochs, stack_size):
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"Device: {device}")
 
-    train_ds = NavahiVocalDataset("train", stack_size=stack_size, overlap=False,
+    train_ds = NavahiVocalDataset(train_split, stack_size=stack_size, overlap=False,
                                    vocal_indices=params["layers"])
-    val_ds   = NavahiVocalDataset("val",   stack_size=stack_size, overlap=True,
+    val_ds   = NavahiVocalDataset(val_split,   stack_size=stack_size, overlap=True,
                                    vocal_indices=params["layers"])
     if len(train_ds) == 0:
         print("ERROR: no training samples — check NAVAHI_FEATURES_DUAL_DIR.")
@@ -146,12 +147,15 @@ def main():
     parser.add_argument("--output_dir", required=True)
     parser.add_argument("--epochs",     type=int, default=NUM_EPOCHS)
     parser.add_argument("--stack_size", type=int, default=EVAL_WINDOW_SIZE)
+    parser.add_argument("--train_split", default="train")
+    parser.add_argument("--val_split",   default="val")
     args = parser.parse_args()
     if args.run_idx >= len(GRID):
         print(f"ERROR: run_idx {args.run_idx} >= grid size {len(GRID)}")
         sys.exit(1)
     print(f"Grid size: {len(GRID)} vocal configs")
-    run(args.run_idx, args.output_dir, args.epochs, args.stack_size)
+    run(args.run_idx, args.output_dir, args.epochs, args.stack_size,
+        args.train_split, args.val_split)
 
 
 if __name__ == "__main__":
