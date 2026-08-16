@@ -12,12 +12,17 @@ Explores four axes the existing eval scripts never varied, at zero GPU cost:
      better.
   4. class-prior shift   — logit adjustment, aimed at the weak minority classes.
 
-Everything is SELECTED ON VAL and only REPORTED ON TEST, so the headline number
-is not inflated by choosing a configuration against the test set.
+Configurations are SELECTED ON --val and only REPORTED ON --test, so the
+headline number is not inflated by choosing against the test set. That holds
+only if --val is a real holdout: the shipped `val` split shares 100% of its
+albums with train and saturates near 97%, which ranks nothing. Pass the
+album/artist-disjoint `val_g` (src/build_grouped_split.py) for selection to
+mean anything; with the shipped val, read the one-axis marginals instead.
 
 Usage:
-    python src/fusion_analysis.py --val $SCRATCH/navahi-logits/val.npz \
-                                  --test $SCRATCH/navahi-logits/test_simplified.npz
+    python src/fusion_analysis.py \
+        --val  $SCRATCH/navahi-logits-grouped/val_g.npz \
+        --test $SCRATCH/navahi-logits-grouped/test_simplified.npz
 """
 
 import argparse
@@ -151,10 +156,21 @@ def sweep(val_streams, val_labels, val_fidx, alphas):
     return rows
 
 
+def calib_stats(streams, vocal_name):
+    """Calibration statistics, to be fitted on val and reused on test."""
+    return zstats(streams["mert"]), zstats(vocal_variants(streams)[vocal_name])
+
+
 def apply_config(cfg, streams, labels, fidx, ref_stats=None):
+    """
+    ref_stats must be supplied when scoring test: deriving z-score statistics
+    from the split being predicted would let test statistics inform the test
+    prediction. Falls back to in-split stats only when no reference is given
+    (i.e. when scoring the fitting split itself).
+    """
     mert = streams["mert"]
     voc = vocal_variants(streams)[cfg["vocal"]]
-    ms, vs = (ref_stats if ref_stats else (zstats(mert), zstats(voc)))
+    ms, vs = ref_stats if ref_stats else calib_stats(streams, cfg["vocal"])
     mc = calibrate(mert, cfg["calib"], ms)
     vc = calibrate(voc, cfg["calib"], vs)
     fused = cfg["alpha"] * mc + (1 - cfg["alpha"]) * vc
@@ -247,13 +263,15 @@ def main():
           f"{'val':>7} {'test':>7}")
     print("  " + "-" * 64)
     for r in rows[:args.top]:
-        tp = apply_config(r, test_s, test_l, test_f)
+        tp = apply_config(r, test_s, test_l, test_f,
+                          calib_stats(val_s, r["vocal"]))
         r["test_acc"] = float((tp == tfl).mean())
         print(f"  {r['vocal']:<16} {r['calib']:<7} {r['alpha']:>5.2f} {r['agg']:<13} "
               f"{r['val_acc']*100:>6.2f}% {r['test_acc']*100:>6.2f}%")
 
     best = rows[0]
-    best_test = apply_config(best, test_s, test_l, test_f)
+    best_test = apply_config(best, test_s, test_l, test_f,
+                             calib_stats(val_s, best["vocal"]))
     best_acc = (best_test == tfl).mean()
 
     print(f"\n{'='*70}")
@@ -274,7 +292,8 @@ def main():
         for r in rows:
             seen.setdefault(r[axis], r)
         for k, r in sorted(seen.items(), key=lambda kv: -kv[1]["val_acc"])[:10]:
-            tp = apply_config(r, test_s, test_l, test_f)
+            tp = apply_config(r, test_s, test_l, test_f,
+                              calib_stats(val_s, r["vocal"]))
             print(f"    {str(k):<16} val {r['val_acc']*100:6.2f}%   "
                   f"test {(tp==tfl).mean()*100:6.2f}%")
 

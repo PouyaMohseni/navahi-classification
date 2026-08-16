@@ -30,7 +30,8 @@ from sklearn.metrics import (balanced_accuracy_score,
 from torch.utils.data import DataLoader
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from config import BATCH_SIZE, EVAL_WINDOW_SIZE, FEATURE_DIM, CLASS_NAMES, NUM_CLASSES
+from config import (BATCH_SIZE, EVAL_WINDOW_SIZE, FEATURE_DIM, CLASS_NAMES,
+                    NUM_CLASSES, VALID_SPLITS)
 from dataset_triple import NavahiMelodicDataset, NavahiDrumsDataset
 from dataset_vocal import NavahiVocalDataset
 from model import NavahiClassifier
@@ -247,7 +248,7 @@ def main():
     parser.add_argument("--vocal_dir",   required=True,
                         help="Dir with run_XX/ subdirs from train_vocal_grid.py")
     parser.add_argument("--split",       default="test_simplified",
-                        choices=["train", "val", "test", "test_simplified"])
+                        choices=VALID_SPLITS)
     parser.add_argument("--stack_size",  type=int, default=EVAL_WINDOW_SIZE)
     parser.add_argument("--top",         type=int, default=20)
     parser.add_argument("--detail",      action="store_true")

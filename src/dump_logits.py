@@ -30,7 +30,7 @@ import torch
 from torch.utils.data import DataLoader
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from config import BATCH_SIZE, EVAL_WINDOW_SIZE, FEATURE_DIM
+from config import BATCH_SIZE, EVAL_WINDOW_SIZE, FEATURE_DIM, VALID_SPLITS
 from dataset import NavahiDataset
 from dataset_vocal import NavahiVocalDataset
 from dataset_triple import NavahiDrumsDataset, NavahiMelodicDataset
@@ -81,7 +81,7 @@ def _collect(run_dir, prefix=None):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--split", default="test_simplified",
-                    choices=["train", "val", "test", "test_simplified"])
+                    choices=VALID_SPLITS)
     ap.add_argument("--mert_ckpt", required=True)
     ap.add_argument("--vocal_dir", required=True)
     ap.add_argument("--triple_dir", default=None,
