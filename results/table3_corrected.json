@@ -1,0 +1,22 @@
+{
+  "table": 3,
+  "protocol": "corrected",
+  "test_split": "test",
+  "rows": [
+    {
+      "config": "table3",
+      "acc": 0.5692097627581498,
+      "balanced_acc": 0.5521839285242722,
+      "top2_acc": 0.6885133981908176,
+      "precision": 0.6119205729195308,
+      "recall": 0.5521839285242722,
+      "f1": 0.5640398802560253,
+      "reg_mse": 0.1863379031419754,
+      "reg_r2": -1.786561369895935,
+      "val_acc": 0.8235227785295445,
+      "input_dim": 27648,
+      "n_train_windows": 6293,
+      "n_test_windows": 5859
+    }
+  ]
+}

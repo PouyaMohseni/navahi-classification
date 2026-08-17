@@ -1,0 +1,20 @@
+{
+  "table": "S3",
+  "rows": [
+    {
+      "aux": "lid",
+      "test:alone": 0.5970149253731343,
+      "test_simplified:alone": 0.6645161290322581
+    },
+    {
+      "aux": "phon",
+      "test:alone": 0.30845771144278605,
+      "test_simplified:alone": 0.3548387096774194
+    },
+    {
+      "aux": "multipart",
+      "test:alone": 0.2537313432835821,
+      "test_simplified:alone": 0.2967741935483871
+    }
+  ]
+}

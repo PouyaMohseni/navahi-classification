@@ -1,0 +1,137 @@
+{
+  "table": "S1",
+  "rows": [
+    {
+      "stream": "MERT (raw audio)",
+      "val": {
+        "window": 0.9242062137248208,
+        "track_mv": 0.9230769230769231,
+        "n_files": 104
+      },
+      "test": {
+        "window": 0.585594811401263,
+        "track_mv": 0.5829145728643216,
+        "n_files": 199
+      },
+      "test_simplified": {
+        "window": 0.7113133940182055,
+        "track_mv": 0.7124183006535948,
+        "n_files": 153
+      }
+    },
+    {
+      "stream": "xlsr (raw audio)",
+      "val": {
+        "window": 0.9296688289518606,
+        "track_mv": 0.9423076923076923,
+        "n_files": 104
+      },
+      "test": {
+        "window": 0.5780849974398361,
+        "track_mv": 0.5728643216080402,
+        "n_files": 199
+      },
+      "test_simplified": {
+        "window": 0.6918075422626788,
+        "track_mv": 0.6993464052287581,
+        "n_files": 153
+      }
+    },
+    {
+      "stream": "MERT-330M (raw)",
+      "val": {
+        "window": 0.9419597132127006,
+        "track_mv": 0.9519230769230769,
+        "n_files": 104
+      },
+      "test": {
+        "window": 0.543778801843318,
+        "track_mv": 0.542713567839196,
+        "n_files": 199
+      },
+      "test_simplified": {
+        "window": 0.6631989596879063,
+        "track_mv": 0.673202614379085,
+        "n_files": 153
+      }
+    },
+    {
+      "stream": "Music2vec (raw)",
+      "val": {
+        "window": 0.8371457835438716,
+        "track_mv": 0.8461538461538461,
+        "n_files": 104
+      },
+      "test": {
+        "window": 0.47653183137054106,
+        "track_mv": 0.49246231155778897,
+        "n_files": 199
+      },
+      "test_simplified": {
+        "window": 0.5641525791070654,
+        "track_mv": 0.5816993464052288,
+        "n_files": 153
+      }
+    },
+    {
+      "fusion": "MERT (raw audio)+xlsr (raw audio)",
+      "w": 0.5,
+      "test_mv": 0.5979899497487438
+    },
+    {
+      "fusion": "MERT (raw audio)+xlsr (raw audio)",
+      "w": 0.6,
+      "test_mv": 0.5879396984924623
+    },
+    {
+      "fusion": "MERT (raw audio)+MERT-330M (raw)",
+      "w": 0.5,
+      "test_mv": 0.5728643216080402
+    },
+    {
+      "fusion": "MERT (raw audio)+MERT-330M (raw)",
+      "w": 0.6,
+      "test_mv": 0.5829145728643216
+    },
+    {
+      "fusion": "MERT (raw audio)+Music2vec (raw)",
+      "w": 0.5,
+      "test_mv": 0.5678391959798995
+    },
+    {
+      "fusion": "MERT (raw audio)+Music2vec (raw)",
+      "w": 0.6,
+      "test_mv": 0.5778894472361809
+    },
+    {
+      "fusion": "xlsr (raw audio)+MERT-330M (raw)",
+      "w": 0.5,
+      "test_mv": 0.592964824120603
+    },
+    {
+      "fusion": "xlsr (raw audio)+MERT-330M (raw)",
+      "w": 0.6,
+      "test_mv": 0.5979899497487438
+    },
+    {
+      "fusion": "xlsr (raw audio)+Music2vec (raw)",
+      "w": 0.5,
+      "test_mv": 0.5879396984924623
+    },
+    {
+      "fusion": "xlsr (raw audio)+Music2vec (raw)",
+      "w": 0.6,
+      "test_mv": 0.592964824120603
+    },
+    {
+      "fusion": "MERT-330M (raw)+Music2vec (raw)",
+      "w": 0.5,
+      "test_mv": 0.5728643216080402
+    },
+    {
+      "fusion": "MERT-330M (raw)+Music2vec (raw)",
+      "w": 0.6,
+      "test_mv": 0.5778894472361809
+    }
+  ]
+}

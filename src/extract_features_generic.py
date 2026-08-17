@@ -73,8 +73,36 @@ def main():
     idx = build_file_index(NAVAHI_ROOT)
     print(f"Indexed {len(idx)} audio files")
 
-    model = AutoModel.from_pretrained(args.model, trust_remote_code=True).to(device).eval()
-    proc = Wav2Vec2FeatureExtractor.from_pretrained(args.model, trust_remote_code=True)
+    # m-a-p/music2vec-v1 ships a config.json whose `vocab_size` holds a
+    # filesystem path rather than an int; the strict config validator rejects it
+    # at load time, so passing vocab_size as a kwarg is too late. Copy the repo
+    # locally, repair the field on disk, and load from there.
+    model_src = args.model
+    try:
+        model = AutoModel.from_pretrained(model_src, trust_remote_code=True)
+    except Exception as e:
+        print(f"  direct load failed ({type(e).__name__}); patching config", flush=True)
+        import json, shutil
+        from huggingface_hub import snapshot_download
+        got = snapshot_download(args.model,
+                                allow_patterns=["*.json", "*.py", "*.bin", "*.safetensors"])
+        model_src = os.path.join(os.environ.get("HF_HOME", "/tmp"),
+                                 args.model.split("/")[-1] + "-patched")
+        os.makedirs(model_src, exist_ok=True)
+        for f in os.listdir(got):
+            s = os.path.join(got, f)
+            if os.path.isfile(s):
+                shutil.copy2(s, os.path.join(model_src, f))
+        cpath = os.path.join(model_src, "config.json")
+        conf = json.load(open(cpath))
+        if not isinstance(conf.get("vocab_size"), int):
+            conf["vocab_size"] = 32
+            json.dump(conf, open(cpath, "w"), indent=2)
+        model = AutoModel.from_pretrained(model_src, trust_remote_code=True)
+    model = model.to(device).eval()
+    # NB: the per-file loop below rebinds `src` to the audio path, so the model
+    # source is kept in its own name.
+    proc = Wav2Vec2FeatureExtractor.from_pretrained(model_src, trust_remote_code=True)
     print(f"params: {sum(p.numel() for p in model.parameters())/1e6:.0f}M")
 
     splits = ["train", "val", "test"] if args.split == "all" else [args.split]

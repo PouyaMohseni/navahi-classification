@@ -1,0 +1,40 @@
+{
+  "table": "S4",
+  "rows": [
+    {
+      "tau": 0.0,
+      "test:mv": 0.5979899497487438,
+      "test:bal": 0.6002314814814814,
+      "test_simplified:mv": 0.7254901960784313,
+      "test_simplified:bal": 0.7175267379679144
+    },
+    {
+      "tau": 0.25,
+      "test:mv": 0.6080402010050251,
+      "test:bal": 0.61378367003367,
+      "test_simplified:mv": 0.738562091503268,
+      "test_simplified:bal": 0.7342546791443851
+    },
+    {
+      "tau": 0.5,
+      "test:mv": 0.6030150753768844,
+      "test:bal": 0.612773569023569,
+      "test_simplified:mv": 0.7516339869281046,
+      "test_simplified:bal": 0.7502231877599524
+    },
+    {
+      "tau": 0.75,
+      "test:mv": 0.6130653266331658,
+      "test:bal": 0.6232112794612794,
+      "test_simplified:mv": 0.7450980392156863,
+      "test_simplified:bal": 0.7452358140225788
+    },
+    {
+      "tau": 1.0,
+      "test:mv": 0.592964824120603,
+      "test:bal": 0.604776936026936,
+      "test_simplified:mv": 0.7189542483660131,
+      "test_simplified:bal": 0.718757798573975
+    }
+  ]
+}
