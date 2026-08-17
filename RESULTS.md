@@ -16,13 +16,17 @@ run named in the "how" column.
 | `test_simplified` | 201 rows → **153 evaluated** | same recordings, a `Select` column drops 46; 2 more songs are shorter than the 12-segment window |
 | `train_g` / `val_g` | 1117 / 170 | built in this session, album- and artist-disjoint (§4) |
 
-**All test numbers in this document are on `test_simplified` (153 songs)**,
-because the pre-existing 82.35% baseline was measured there. One song = 0.65%.
+**Unless a table says "full test", every test number in this document is on
+`test_simplified` (153 songs)**, because the pre-existing 82.35% baseline was
+measured there. One song = 0.65% there, 0.50% on full test.
 
-`test_simplified` is a curated subset: it drops 46 of 201 songs, most heavily
-Kordestan (30→17), Lorestan (28→21), Khorasan (33→25), Turkaman (22→17), while
-Bushehr keeps all 18. The `Select` criterion is unknown to me. The full `test`
-split has not been evaluated.
+> ### ⚠ `test_simplified` is far easier than `test` — see §22
+>
+> The same model scores **83.66% on `test_simplified` and 70.85% on full
+> `test`**. The 46 songs the `Select` column removes are classified at
+> **28.26%**, against a 12.5% chance line, with two classes at exactly 0%.
+> The `Select` criterion is unknown to me. Any number quoted on
+> `test_simplified` — including the 82.35% baseline — carries this caveat.
 
 **Honesty labels used below**
 
@@ -613,3 +617,61 @@ collections. This is a distribution-shift ceiling, not a modelling deficit.
 Feature caches: `navahi-features` (MERT-95M), `navahi-features-mert330`,
 `navahi-features-xlsr-raw`, `navahi-features-lid`, `navahi-features-phon`,
 `navahi-features-multipart{,-v2}`.
+
+---
+
+## 22. Full `test` split (201 rows → 199 evaluated)
+
+Both pipelines re-evaluated with **weights frozen exactly as selected on
+`val_g`** — α, τ and w_lid untouched. This is a second held-out evaluation, not
+a new selection. **[honest]**
+
+| pipeline | `test_simplified` (153) | full `test` (199) | Δ |
+|---|---|---|---|
+| **v1** MERT-95M + xlsr(Demucs vocals) + LID | **83.66%** | **70.85%** (141/199) | −12.8 |
+| **v2** MERT-95M + xlsr(raw audio) + LID | 83.01% | 68.34% (136/199) | −14.7 |
+| LID alone | 66.0% | 59.30% | −6.7 |
+
+Balanced accuracy: v1 71.39%, v2 69.72%. The pipeline ordering is stable —
+v1 beats v2 on both evaluation sets.
+
+### 22.1 What the `Select` column removes
+
+Same v1 model, partitioned by the `Select` flag:
+
+| subset | n | accuracy |
+|---|---|---|
+| kept by `Select` (= `test_simplified`) | 153 | **83.66%** (128/153) |
+| **excluded by `Select`** | 46 | **28.26%** (13/46) |
+| chance | | 12.5% |
+
+Per class:
+
+| class | kept | excluded |
+|---|---|---|
+| Gilan, Talesh & Mazandaran | 77.3% (22) | 80.0% (5) |
+| Lorestan, Bakhtiyari & Fars | 80.0% (20) | 14.3% (7) |
+| Khorasan | 92.0% (25) | 25.0% (8) |
+| Kordestan & Kermanshah | 82.4% (17) | 38.5% (13) |
+| Azerbaijan | 88.9% (18) | **0.0% (4)** |
+| Sistan & Baluchestan | 75.0% (16) | 25.0% (4) |
+| Golestan & Turkaman-Sahra | 76.5% (17) | **0.0% (5)** |
+| Southern Coasts of Iran | 94.4% (18) | — (none excluded) |
+
+### 22.2 Interpretation — unresolved and important
+
+A 55-point gap between kept and excluded songs, with the excluded subset at
+28.26% (two classes at exactly 0%), is larger than "these songs are harder"
+usually produces. Two possibilities, with different consequences:
+
+1. `Select` marks mislabelled, cross-regional or poor-quality recordings,
+   identified independently of any model. Legitimate curation — document the
+   criterion and report both numbers.
+2. `Select` was derived from model correctness. Then `test_simplified` is
+   contaminated and every figure measured on it, including the 82.35%
+   baseline, is inflated by an unknown amount.
+
+**This needs resolving before publication.** Recommended reporting either way:
+lead with full `test` (**70.85%**), give `test_simplified` (83.66%) as a
+secondary figure, state the exclusion criterion, and cite the 28.26%
+excluded-subset accuracy so a reader can judge for themselves.
