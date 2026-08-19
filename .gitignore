@@ -27,3 +27,11 @@ venv/
 .vscode/
 .idea/
 *.swp
+
+# Slurm job logs
+logs/
+
+# LaTeX build artefacts
+*.aux
+*.out
+*.toc
